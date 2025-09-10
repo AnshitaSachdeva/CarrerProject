@@ -1,0 +1,317 @@
+<!-- templates/questions.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Adaptive Questionnaire</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a; /* dark theme background */
+      color: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(to right, #1e3a8a, #3b82f6);
+      color: white;
+      padding: 18px 30px;
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Footer */
+    .footer {
+      background: linear-gradient(to right, #1e3a8a, #3b82f6);
+      color: white;
+      text-align: center;
+      padding: 12px 20px;
+      font-size: 14px;
+      margin-top: auto;
+    }
+
+    /* Main container */
+    .content {
+      flex: 1;
+      padding: 50px 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* Question card with glass effect */
+    .question-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 30px 40px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      transition: transform 0.3s ease;
+    }
+
+    .question-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Inner question box */
+    .question-box-inner {
+      background-color: rgba(59, 130, 246, 0.15);
+      padding: 20px;
+      border-left: 5px solid #3b82f6;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 30px;
+      color: #e0e7ff;
+    }
+
+    /* Option buttons */
+    .question-card button {
+      display: block;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+      border: 2px solid rgba(59, 130, 246, 0.4);
+      padding: 14px 20px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .question-card button:hover {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    /* Completed message */
+    h2 {
+      text-align: center;
+      font-size: 24px;
+      color: #60a5fa;
+    }
+
+    /* Responsive design */
+    @media (max-width: 600px) {
+      .question-card {
+        padding: 25px 20px;
+      }
+
+      .question-box-inner {
+        font-size: 18px;
+      }
+
+      .question-card button {
+        font-size: 15px;
+        padding: 12px 16px;
+      }
+    }
+
+    .completion-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 40px 30px;
+      text-align: center;
+      animation: popIn 0.6s ease-out forwards;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .completion-card h2 {
+      font-size: 26px;
+      color: #60a5fa;
+      margin-bottom: 15px;
+    }
+
+    .completion-card p {
+      font-size: 18px;
+      color: #e2e8f0;
+      margin-bottom: 25px;
+    }
+
+    .submit-btn {
+      background: linear-gradient(to right, #1e3a8a, #3b82f6);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Popup Modal */
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+
+    .popup.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .popup-content {
+      background: #1e293b;
+      padding: 30px 40px;
+      border-radius: 16px;
+      text-align: center;
+      animation: fadeInUp 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(40px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .popup-content h3 {
+      color: #60a5fa;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .popup-content button {
+      margin-top: 20px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">Career Path Questionnaire</div>
+  <div class="content">
+    <div id="question-box" class="question-card"></div>
+  </div>
+  <div class="footer">© 2025 Career Advisor | All rights reserved</div>
+
+  <script>
+    let currentQ = 5; // First question id
+
+    function getCookie(name){
+      let cookieValue=null;
+      if(document.cookie && document.cookie!==''){
+        const cookies=document.cookie.split(';');
+        for(let i=0;i<cookies.length;i++){
+          const cookie=cookies[i].trim();
+          if(cookie.substring(0,name.length+1)===(name+'=')){
+            cookieValue=decodeURIComponent(cookie.substring(name.length+1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function loadQuestion(qid){
+      fetch(`/question/${qid}/`)
+        .then(r=>r.json())
+        .then(data=>{
+          const box=document.getElementById("question-box");
+
+          if(data.end){
+            window.location.href = "/completed/";
+            return;
+          }
+
+          let html = `<div class="question-box-inner">${data.text}</div>`;
+
+          data.options.forEach(opt=>{
+            const nextId = (data.next[opt] ?? -1);
+            html += `
+              <button onclick="nextQuestion(${data.id}, '${opt.replace(/'/g,"\\'")}', ${nextId})">
+                ${opt}
+              </button>
+            `;
+          });
+
+          box.innerHTML = html;
+        })
+        .catch(err=>{
+          console.error("Failed to load question:", err);
+        });
+    }
+
+    function nextQuestion(qid, choice, nextId){
+      fetch("/save-answer/",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body: JSON.stringify({question_id: qid, choice})
+      })
+      .then(r=>r.json())
+      .then(resp=>{
+        if(resp.status==="success"){
+          if(nextId !== -1){
+            currentQ = nextId;
+            loadQuestion(nextId);
+          } else {
+            window.location.href = "/completed/";
+          }
+        } else {
+          alert("Error saving answer: " + (resp.message || "unknown"));
+        }
+      })
+      .catch(e=>{
+        console.error("Save failed:", e);
+        alert("Failed to save answer.");
+      });
+    }
+
+    loadQuestion(currentQ);
+  </script>
+</body>
+</html>

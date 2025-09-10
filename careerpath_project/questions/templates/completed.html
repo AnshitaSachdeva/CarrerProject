@@ -1,0 +1,172 @@
+<!-- templates/completed.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Completed | NexStep</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #141414, #1f1f1f);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .card {
+      width: min(650px, 92%);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+      animation: pop .6s ease;
+      color: #c4d0e3;
+    }
+
+    @keyframes pop {
+      from { transform: scale(.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      animation: fade 2.2s ease forwards;
+    }
+
+    @keyframes fade { to { opacity: 0; } }
+
+    h1 { color: #ffffff; margin: 0 0 10px; }
+    p { color: #c4d0e3; margin: 0 0 18px; }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 8px;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.06);
+      color: #c4d0e3;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-light:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Popup */
+    .popup {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .popup.active { display: flex; }
+
+    .popup-box {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 22px 28px;
+      min-width: 300px;
+      text-align: center;
+      animation: slide .3s ease;
+      color: #c4d0e3;
+    }
+
+    @keyframes slide {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="confetti"></canvas>
+
+  <div class="card">
+    <h1>🎉 You’ve successfully answered!</h1>
+    <p>Click <b>Submit</b> to finalize your responses.</p>
+    <div>
+      <button class="btn btn-primary" id="submitBtn">Submit</button>
+      <button class="btn btn-light" onclick="window.location.href='/questions/'">Restart</button>
+    </div>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup" id="popup">
+    <div class="popup-box">
+      <h3>✅ Submitted Successfully!</h3>
+      <p>Your responses are saved.</p>
+      <div style="margin-top:14px">
+        <button class="btn btn-primary" onclick="window.location.href='/'">Go to Dashboard</button>
+        <button class="btn btn-light" onclick="window.location.href='/report/'">View Report</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Minimal confetti effect
+    (function confetti(){
+      const c=document.querySelector("canvas"), ctx=c.getContext("2d");
+      const W=c.width=window.innerWidth, H=c.height=window.innerHeight;
+      const P=Array.from({length:120}, () => ({x: Math.random()*W, y: Math.random()*H, r: 3+Math.random()*4, s: 1+Math.random()*3}));
+      let t=0;
+      function draw(){
+        ctx.clearRect(0,0,W,H);
+        P.forEach(p=>{
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fillStyle = "#3b82f6";
+          ctx.fill();
+          p.y += p.s;
+          p.x += Math.sin((p.y+t)/40);
+          if(p.y>H){ p.y=-10; p.x=Math.random()*W; }
+        });
+        t+=1;
+        requestAnimationFrame(draw);
+      }
+      draw();
+      setTimeout(()=>c.style.display="none", 2000);
+    })();
+
+    document.getElementById("submitBtn").addEventListener("click", ()=>{
+      fetch("/finalize-test/", {method:"POST"})
+        .then(r=>r.json())
+        .then(d=>{
+          if(d.status==="success"){
+            document.getElementById("popup").classList.add("active");
+          } else {
+            alert(d.message || "Could not finalize");
+          }
+        })
+        .catch(()=>alert("Network error"));
+    });
+  </script>
+</body>
+</html>
